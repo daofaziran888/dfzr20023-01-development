@@ -1,0 +1,11 @@
+# 依赖在镜像内通过 npm ci 安装，避免覆盖 Alpine 原生依赖
+node_modules/
+dist/
+.vite/
+*.log
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store

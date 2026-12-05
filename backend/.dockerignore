@@ -1,0 +1,21 @@
+# 本地虚拟环境与运行期数据不进入镜像
+.venv/
+venv/
+runtime/
+*.sqlite3
+*.db
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# 日志与本地环境
+*.log
+.env
+.env.*
+!.env.example
+# 编辑器/系统
+.idea/
+.vscode/
+.DS_Store

@@ -3,7 +3,7 @@
     <aside class="app-side">
       <h1 class="app-title">海洋牧场监测管理平台</h1>
       <nav class="nav-list">
-        <RouterLink v-for="item in navItems" :key="item.path" :to="item.path" class="nav-item">
+        <RouterLink v-for="item in navItems" :key="item.path" :to="item.path" class="nav-item" :data-testid="item.testId">
           {{ item.label }}
         </RouterLink>
       </nav>
@@ -18,10 +18,11 @@
 </template>
 
 <script setup lang="ts">
-const navItems = [
+const navItems: { label: string; path: string; testId?: string }[] = [
   { label: "运营概览", path: "/" },
   { label: "养殖区登记", path: "/aquafarm" },
   { label: "水质检测", path: "/water_test" },
+  { label: "低氧复测工作台", path: "/low_oxygen_retest", testId: "nav-low-oxygen-retest" },
   { label: "投喂记录", path: "/feed_log" },
   { label: "鱼苗投放", path: "/fry_batch" },
   { label: "收获批次", path: "/harvest" },

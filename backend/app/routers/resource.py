@@ -85,7 +85,11 @@ def get_entry(module: str, entry_id: int) -> dict[str, Any]:
 @router.post("/{module}", response_model=ActionResult)
 def create_entry(module: str, payload: EntryPayload) -> ActionResult:
     service = require_service(module)
-    entry, missing = service.create_entry(payload.values)
+    # 兼容把业务字段直接放在请求体顶层的调用：values 内字段优先。
+    values = dict(payload.values)
+    for key, value in payload.model_dump(exclude={"values", "remark"}).items():
+        values.setdefault(key, value)
+    entry, missing = service.create_entry(values)
     if missing:
         return ActionResult(ok=False, message=f"缺少必填字段：{'、'.join(missing)}")
     return ActionResult(ok=True, message=f"{service.ENTITY}已登记", entry=entry)
@@ -94,5 +98,9 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
+    # data 内结构化参数优先；顶层平铺的中文动作参数也合并进去，方便统一动作通道。
+    action_data = dict(payload.data or {})
+    for key, value in payload.model_dump(exclude={"action", "remark", "data"}).items():
+        action_data.setdefault(key, value)
+    entry, message = service.run_action(entry_id, payload.action.strip(), action_data)
     return ActionResult(ok=entry is not None, message=message, entry=entry)
